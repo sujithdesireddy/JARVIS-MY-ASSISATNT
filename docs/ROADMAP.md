@@ -12,14 +12,15 @@ Checkboxes describe implementation status, not aspirations. A feature is not mar
 - [x] Loopback-only server binding and Python regression tests.
 - [x] GitHub Actions checks for Python compilation and regression tests.
 - [ ] Complete browser/device smoke tests and accessibility review.
-- [ ] Add robust notes validation, export/import polish, and data-clear controls.
+- [x] Add validated local notes storage, size/count limits, JSON export/import, and explicit replacement confirmation.
 
 ## Phase 2 — Shared assistant core
 - [x] Extract the safe calculator into a dependency-free shared core module with automated regression tests.
-- [ ] Split the remaining browser script into tested command, storage, speech, and UI modules.
+- [x] Extract a tested local notes storage module from the browser UI.
+- [ ] Split the remaining browser script into tested command, speech, and UI modules.
 - [ ] Add persistent conversation history with user-controlled clear/export.
 - [ ] Add a safe command registry and permission model.
-- [ ] Add automated frontend tests for command parsing and calculator edge cases.
+- [ ] Add automated frontend tests for command parsing and broader UI behavior.
 
 ## Phase 3 — Windows desktop companion
 - [ ] Choose a lightweight desktop wrapper only after validating memory use on the target PC.
