@@ -7,12 +7,16 @@ From the repository root with Python 3.10 or newer:
 ```powershell
 python -m compileall -q server.py tests
 python -m unittest discover -s tests -v
+node --test tests-js/*.test.cjs
 ```
 
 The tests currently cover:
 - .env loading without overriding environment variables already supplied by the OS;
 - request rate limiting;
 - safe loopback-only server configuration.
+
+The Node.js tests cover calculator precedence, functions, malformed input, non-finite results,
+whitespace-separated numeric tokens, oversized input, and attempts to pass JavaScript code.
 
 GitHub Actions runs the same checks on pushes to main and feature branches,
 and on pull requests targeting main.
