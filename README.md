@@ -34,6 +34,7 @@ The key is read by the Python server and is not placed in browser JavaScript. Wh
 - Optional browser speech input and text-to-speech, subject to browser support.
 - Optional Gemini answers through the local Python server.
 - Static app-shell caching for offline page loading and local commands after the first successful load.
+- A separately tested, dependency-free calculator core shared by browser code and Node.js regression tests.
 - Request-size validation, rate limiting, Host/Origin and CSRF checks, security headers, and loopback-only server binding.
 
 ## Repository structure
@@ -66,6 +67,7 @@ JARVIS-MY-ASSISATNT/
 ```powershell
 python -m compileall -q server.py tests
 python -m unittest discover -s tests -v
+node --test tests-js/*.test.cjs
 ```
 
 GitHub Actions runs these checks on pushes and pull requests. See [Testing](docs/TESTING.md), [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), and [Change history](docs/CHANGELOG.md).
