@@ -8,8 +8,8 @@
 
   function updateClock(){
     const now=new Date();
-    $("clock").textContent=new Intl.DateTimeFormat("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true}).format(now);
-    $("date").textContent=new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+    $("clock").textContent=new Intl.DateTimeFormat("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"}).format(now);
+    $("date").textContent=new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(now);
   }
   updateClock(); setInterval(updateClock,1000);
   $("network-state").textContent=navigator.onLine?"Connection available":"Offline";
@@ -45,8 +45,8 @@
     const c=command.trim(),lower=c.toLowerCase(),te=language==="te-IN";
     if(!c)return te?"దయచేసి ఒక ఆదేశాన్ని టైప్ చేయండి లేదా చెప్పండి.":"Please type or say a command.";
     if(/^(help|commands|what can you do|సహాయం|ఏమి చేయగలవు)\??$/i.test(c))return te?"నేను సమయం, తేదీ చెప్పగలను; నోట్స్ సేవ్ చేసి చూపగలను; సాధారణ లెక్కలు చేయగలను. ఉదాహరణ: “నోట్ రాయు ఇంటికి ఫోన్ చేయాలి”.":"I can tell the time and date, save and show notes, and do basic calculations. Try “save a note call home” or “calculate 12 × 8”.";
-    if(/^(what time is it|time|current time|సమయం|ఇప్పుడు టైమ్ ఎంత)\??$/i.test(c))return (te?"ఇప్పుడు సమయం ":"It is ")+new Intl.DateTimeFormat(te?"te-IN":"en-IN",{hour:"numeric",minute:"2-digit"}).format(new Date())+".";
-    if(/^(what is the date|date|today's date|today date|ఈరోజు తేదీ|తేదీ)\??$/i.test(c))return (te?"ఈరోజు ":"Today is ")+new Intl.DateTimeFormat(te?"te-IN":"en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date())+".";
+    if(/^(what time is it|time|current time|సమయం|ఇప్పుడు టైమ్ ఎంత)\??$/i.test(c))return (te?"ఇప్పుడు సమయం ":"It is ")+new Intl.DateTimeFormat(te?"te-IN":"en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"}).format(new Date())+".";
+    if(/^(what is the date|date|today's date|today date|ఈరోజు తేదీ|తేదీ)\??$/i.test(c))return (te?"ఈరోజు ":"Today is ")+new Intl.DateTimeFormat(te?"te-IN":"en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date())+".";
     const noteMatch=c.match(/^(?:save|add|remember)(?: a)? note\s+(.+)$/i)||c.match(/^(?:నోట్ రాయు|నోట్ సేవ్ చేయి|గుర్తుంచుకో)\s+(.+)$/i);
     if(noteMatch){const notes=getNotes();notes.push({text:noteMatch[1].trim(),createdAt:new Date().toISOString()});if(!saveNotes(notes))return te?"నోట్ సేవ్ కాలేదు. బ్రౌజర్ స్టోరేజ్ అందుబాటులో లేదేమో.":"I couldn't save that note. Device storage may be full or disabled.";return te?"ఈ డివైస్‌లో నోట్ సేవ్ చేశాను: “"+noteMatch[1].trim()+"”.":"Saved locally on this device: “"+noteMatch[1].trim()+"”.";}
     if(/^(show|my|list) notes\??$/i.test(c)||/^(నా నోట్స్|నోట్స్ చూపించు)\??$/i.test(c)){const notes=getNotes();return notes.length?(te?"మీ నోట్స్:\n":"Your saved notes:\n")+notes.map((n,i)=>(i+1)+". "+n.text).join("\n"):(te?"ఇంకా నోట్స్ లేవు.":"You don't have any saved notes yet.");}
