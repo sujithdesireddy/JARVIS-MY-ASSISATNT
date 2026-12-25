@@ -13,6 +13,33 @@
   const aiToggle = $("ai-toggle");
   const clearChatBtn = $("clear-chat");
 
+  const themeToggle = $("theme-toggle");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const THEME_KEY = "jarvis.theme.v1";
+
+  function applyTheme(theme, persist = false) {
+    const nextTheme = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = nextTheme;
+    document.documentElement.style.colorScheme = nextTheme;
+    const isLight = nextTheme === "light";
+    themeToggle.setAttribute("aria-pressed", String(isLight));
+    themeToggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to day mode");
+    themeToggle.querySelector(".theme-icon").textContent = isLight ? "☾" : "☼";
+    themeToggle.querySelector(".theme-label").textContent = isLight ? "DARK MODE" : "DAY MODE";
+    if (themeMeta) themeMeta.setAttribute("content", isLight ? "#f2f4f6" : "#090b10");
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, nextTheme); } catch { /* Theme still works for this session. */ }
+    }
+  }
+
+  let savedTheme = "dark";
+  try { savedTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch { /* Use dark mode when storage is unavailable. */ }
+  applyTheme(savedTheme);
+  themeToggle.addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light", true);
+  });
+
+
   const MAX_HISTORY = 10;
 
   let voiceReplies = false;
