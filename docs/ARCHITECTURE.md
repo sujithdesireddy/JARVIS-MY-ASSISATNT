@@ -1,39 +1,38 @@
 # JARVIS architecture
 
-This document describes the code that exists today and the intended boundaries for future work.
+This document separates implemented components from planned platform work.
 
 ## Current application
 
-The current app is a static Progressive Web App (PWA).
-
-- `frontend/index.html` defines the page structure and connects the CSS and JavaScript.
-- `frontend/assets/css/styles.css` contains layout, colors, typography, and responsive styling.
-- `frontend/assets/js/app.js` contains the browser-side command handling, clock, notes, calculator, language toggle, and optional speech features.
-- `frontend/manifest.webmanifest` describes the installable PWA.
-- `frontend/service-worker.js` caches the static app shell for offline page loading.
-- `frontend/assets/icons/` contains app icons.
+- `frontend/index.html` defines the page structure.
+- `frontend/assets/css/styles.css` contains the responsive design.
+- `frontend/assets/js/app.js` handles local commands, notes, calculator, timers, language toggle, and optional browser speech.
+- `frontend/manifest.webmanifest` and `frontend/service-worker.js` provide PWA install metadata and static app-shell caching.
+- `server.py` is the local Python HTTP server. It serves the frontend and provides `/api/status` plus an optional `/api/chat` Gemini proxy.
+- `backend/` documents the intended backend module boundary. The current server remains at the repository root for compatibility with the Windows launcher.
+- `tests/` contains Python backend regression tests.
 
 ## Runtime flow
 
-1. The browser loads `index.html`.
-2. The page loads the stylesheet and application script.
-3. The script wires up the command form and buttons.
-4. Text commands are handled locally in the browser.
-5. Notes are stored in browser local storage on the current device.
-6. The service worker caches static files; it does not cache conversation text or audio.
+1. The browser loads the PWA from the local Python server.
+2. Local commands are handled in the browser without an AI request.
+3. Notes remain in this browser's local storage.
+4. If Gemini is configured and enabled, the browser sends the prompt to the local `/api/chat` endpoint. The Python server adds the secret API key and calls Google Gemini.
+5. The service worker caches static application files only; it does not cache chat text or audio.
 
-## Planned boundaries
+## Target architecture
 
-As the project grows, keep responsibilities separate:
+Keep a shared assistant core separate from platform adapters:
 
-- **Interface:** screens, accessible controls, and presentation.
-- **Assistant core:** command parsing, intent routing, and responses.
-- **Storage:** local notes, settings, and user-controlled export/import.
-- **Speech:** speech-to-text and text-to-speech adapters.
-- **Android integration:** native permissions, intents, notifications, and device APIs.
+- **Core:** intent parsing, conversation rules, command registry, preferences, and shared data models.
+- **Windows adapter:** desktop UI, optional global shortcuts, and carefully permissioned PC integrations.
+- **Android adapter:** native UI, Android intents, notifications, and Android permission handling.
+- **Storage:** local-first settings and notes, with explicit export/import.
+- **AI providers:** optional provider adapters behind a clear consent boundary.
+- **Sync service:** a separate authenticated TLS service, only if the user enables cross-device synchronization.
 
-Do not move all future logic into one large JavaScript file. Extract modules when a feature is added and tested.
+Do not expose the local development server as a public sync server. Do not add unrestricted shell execution. Any future device action must use a narrow allowlist and require confirmation for consequential actions.
 
-## Device and privacy constraints
+## Device constraints
 
-The target device is a Samsung Galaxy M01 Core running Android Go with 1 GB RAM. Prefer small dependencies and measure memory, battery, and startup time on the actual device. Do not describe browser speech recognition as offline unless verified for the chosen browser and device.
+The target Android phone is a Samsung Galaxy M01 Core running Android Go with 1 GB RAM. Prefer small dependencies, no mandatory background AI process, and measure memory, battery, startup time, and offline behavior on the actual phone. The Lenovo G50-30 also has limited memory, so Windows development tools should remain optional and lightweight.
