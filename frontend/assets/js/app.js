@@ -32,6 +32,7 @@
     $("clock").textContent = new Intl.DateTimeFormat("en-IN", {
       hour: "2-digit",
       minute: "2-digit",
+      second: "2-digit",
       hour12: true,
       timeZone: "Asia/Kolkata"
     }).format(now);
@@ -249,12 +250,18 @@
       const rem = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
       const mins = Math.floor(rem / 60);
       const secs = rem % 60;
-      timerBadge.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      timerBadge.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0") }`.trim();
+      timerBadge.classList.add("is-running");
+      $("quick-timer-start").disabled = true;
+      $("quick-timer-cancel").disabled = false;
       timerBadge.classList.remove("hidden");
       if (rem <= 0) {
         clearInterval(activeTimer.intervalId);
         activeTimer = null;
-        timerBadge.classList.add("hidden");
+        timerBadge.textContent = "READY";
+        timerBadge.classList.remove("is-running");
+        $("quick-timer-start").disabled = false;
+        $("quick-timer-cancel").disabled = true;
         playChime();
         addMessage("JARVIS", `Timer finished${label ? `: ${label}` : ""}.`);
       }
@@ -263,6 +270,18 @@
     activeTimer = { intervalId, label };
     render();
   }
+
+  function cancelTimer() {
+    if (activeTimer) clearInterval(activeTimer.intervalId);
+    activeTimer = null;
+    timerBadge.textContent = "READY";
+    timerBadge.classList.remove("is-running");
+    $("quick-timer-start").disabled = false;
+    $("quick-timer-cancel").disabled = true;
+  }
+
+  $("quick-timer-start").addEventListener("click", () => startTimer(5 * 60, "quick timer"));
+  $("quick-timer-cancel").addEventListener("click", cancelTimer);
 
   function exportNotes() {
     const notes = getNotes();
