@@ -15,7 +15,7 @@
   function calculate(source) {
     if (typeof source !== "string") return null;
     // Do not let whitespace removal join separate numeric tokens (for example, "2 3" -> "23").
-    if (/\\d\\s+\\d/.test(source)) return null;
+    if (/\d\s+\d/.test(source)) return null;
     const text = source
       .replace(/[×]/g, "*")
       .replace(/÷/g, "/")
