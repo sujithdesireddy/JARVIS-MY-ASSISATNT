@@ -21,6 +21,17 @@
       </a>
       <div class="topbar-right">
         <span class="system-label"><span class="live-dot"></span> SYSTEM ONLINE</span>
+        <section class="datetime-panel" aria-label="Local date, time and timer">
+          <div class="datetime-heading"><span class="live-dot"></span> TODAY · INDIA</div>
+          <div id="date" class="panel-date">Loading date…</div>
+          <div class="panel-clock-row"><strong id="clock" class="panel-clock">--:--:--</strong><span class="clock-zone">IST</span></div>
+          <div class="panel-timer-row">
+            <span class="timer-caption">TIMER</span>
+            <strong id="timer-badge" class="panel-timer-value">READY</strong>
+            <button id="quick-timer-start" class="timer-control" type="button">START 5M</button>
+            <button id="quick-timer-cancel" class="timer-control timer-cancel" type="button" disabled>STOP</button>
+          </div>
+        </section>
         <span id="privacy-pill" class="privacy-pill"><span class="dot"></span> LOCAL MODE</span>
       </div>
     </header>
@@ -45,12 +56,7 @@
         <div class="visual-crosshair"></div>
         <div class="visual-caption"><span>CORE / ACTIVE</span><span>FIELD / 01</span></div>
       </div>
-      <div class="time-strip">
-        <div class="time-reading"><span class="time-label">LOCAL TIME</span><strong id="clock" class="clock">--:--</strong><span id="date" class="date">Loading date…</span></div>
-        <div class="time-divider"></div>
-        <div class="time-note"><span class="time-label">CURRENT MODE</span><strong>Personal assistant</strong><span class="time-footnote">Ready when you are.</span></div>
-        <div class="time-symbol" aria-hidden="true"><span></span><i></i></div>
-      </div>
+       
     </section>
 
     <section class="assistant-card" aria-labelledby="assistant-title">
