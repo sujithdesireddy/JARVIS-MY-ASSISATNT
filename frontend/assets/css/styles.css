@@ -128,6 +128,14 @@ button{ -webkit-tap-highlight-color:transparent}
 .tool-card small{font-size:10px;color:#858e99}
 .tool-arrow{position:absolute;right:16px;bottom:14px;color:#8c7658;font-size:13px;opacity:0;transform:translate(-3px,3px);transition:all .2s}
 .tool-card:hover .tool-arrow{opacity:1;transform:translate(0,0)}
+.tool-card:nth-child(1){animation-delay:.34s}.tool-card:nth-child(2){animation-delay:.42s}.tool-card:nth-child(3){animation-delay:.50s}
+.tool-card:nth-child(4){animation-delay:.58s}.tool-card:nth-child(5){animation-delay:.66s}.tool-card:nth-child(6){animation-delay:.74s}
+.hero-visual:hover .ring-outer{animation-duration:18s}
+.hero-visual:hover .energy-core{filter:brightness(1.2);box-shadow:0 0 24px rgba(224,169,102,.45),0 0 68px rgba(179,82,53,.3),0 0 28px rgba(89,151,190,.2)}
+.avatar{transition:transform .25s ease,box-shadow .25s ease}
+.message:hover .avatar{transform:translateY(-2px);box-shadow:0 0 16px rgba(216,173,107,.12)}
+.action-link:active,.confirm-btn:active,.secondary-button:active,.send-button:active{transform:scale(.97)}
+
 footer{padding:17px 0;border-top:1px solid var(--line);color:#77818c;font-size:9px;gap:12px;letter-spacing:.025em}
 footer i{font-style:normal;color:var(--gold);padding:0 4px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
