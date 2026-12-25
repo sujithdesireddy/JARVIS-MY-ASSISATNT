@@ -34,7 +34,7 @@ The key is read by the Python server and is not placed in browser JavaScript. Wh
 - Optional browser speech input and text-to-speech, subject to browser support.
 - Optional Gemini answers through the local Python server.
 - Static app-shell caching for offline page loading and local commands after the first successful load.
-- Separately tested, dependency-free calculator and local notes-storage core modules.
+- Separately tested, dependency-free command registry, calculator, and local notes-storage core modules.
 - Validated JSON notes export/import with an explicit confirmation before existing notes are replaced.
 - Request-size validation, rate limiting, Host/Origin and CSRF checks, security headers, and loopback-only server binding.
 
@@ -49,6 +49,7 @@ JARVIS-MY-ASSISATNT/
 │   └── assets/
 │       ├── css/styles.css
 │       ├── js/app.js
+│       └── js/core/             # Shared command, calculator, and notes modules
 │       └── icons/jarvis.svg
 ├── backend/                  # Backend module boundary and future modules
 │   └── README.md
