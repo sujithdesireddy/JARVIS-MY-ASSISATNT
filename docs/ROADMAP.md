@@ -19,8 +19,10 @@ Checkboxes describe implementation status, not aspirations. A feature is not mar
 - [x] Extract a tested local notes storage module from the browser UI.
 - [ ] Split the remaining browser script into tested command, speech, and UI modules.
 - [ ] Add persistent conversation history with user-controlled clear/export.
-- [ ] Add a safe command registry and permission model.
-- [ ] Add automated frontend tests for command parsing and broader UI behavior.
+- [x] Add a tested command registry for common local intents; existing side-effecting commands remain explicit and confirmation-gated.
+- [ ] Extend the registry across notes, timers, navigation, and permission-gated platform actions.
+- [x] Add automated tests for command recognition and registry validation.
+- [ ] Add broader UI and end-to-end command behavior tests.
 
 ## Phase 3 — Windows desktop companion
 - [ ] Choose a lightweight desktop wrapper only after validating memory use on the target PC.

@@ -180,6 +180,7 @@
   const getNotes = () => notesStore.getAll();
 
   const calculate = window.JarvisCalculator.calculate;
+  const commandRegistry = window.JarvisCommandRegistry.createDefaultRegistry();
 
   function convertUnits(raw) {
     const m = raw.trim().match(/^convert\s+(-?\d+(?:\.\d+)?)\s*([a-zA-Z]+)\s+(?:to|in)\s+([a-zA-Z]+)$/i);
@@ -349,7 +350,7 @@
       return { text: te ? "దయచేసి ఒక ఆదేశాన్ని టైప్ చేయండి లేదా చెప్పండి." : "Please type or say a command." };
     }
 
-    if (/^(help|commands|what can you do|సహాయం|ఏమి చేయగలవు)\??$/i.test(c)) {
+    if (commandRegistry.match(c)?.id === "help") {
       return {
         text: te
           ? "నేను సమయం/తేదీ చెప్పగలను, నోట్స్ సేవ్/శోధించ/తొలగించగలను, లెక్కలు & యూనిట్ మార్పిడి చేయగలను, టైమర్ పెట్టగలను, Google శోధన లింకులు ఇవ్వగలను, మరియు Google Gemini AI ద్వారా సమాధానాలు ఇవ్వగలను."
@@ -357,7 +358,7 @@
       };
     }
 
-    if (/^(what time is it|time|current time|సమయం|ఇప్పుడు టైమ్ ఎంత)\??$/i.test(c)) {
+    if (commandRegistry.match(c)?.id === "time") {
       return {
         text: (te ? "ఇప్పుడు సమయం " : "It is ") +
           new Intl.DateTimeFormat(te ? "te-IN" : "en-IN", {
@@ -368,7 +369,7 @@
       };
     }
 
-    if (/^(what is the date|date|today's date|today date|ఈరోజు తేదీ|తేదీ)\??$/i.test(c)) {
+    if (commandRegistry.match(c)?.id === "date") {
       return {
         text: (te ? "ఈరోజు " : "Today is ") +
           new Intl.DateTimeFormat(te ? "te-IN" : "en-IN", {
@@ -557,7 +558,7 @@
       };
     }
 
-    if (/^(privacy|is this private|what happens to my data|security)\??$/i.test(c) || /^గోప్యత$/i.test(c)) {
+    if (commandRegistry.match(c)?.id === "privacy") {
       return {
         text: te
           ? "మీ నోట్స్ ఈ బ్రౌజర్‌లోనే ఉంటాయి. ట్రాకింగ్ లేదా బ్యాక్‌గ్రౌండ్ రికార్డింగ్ లేదు. Google AI కీ సర్వర్‌లో మాత్రమే ఉంటుంది."
@@ -565,11 +566,11 @@
       };
     }
 
-    if (/^(hello|hi|hey jarvis|హలో|నమస్కారం)[!. ]*$/i.test(c)) {
+    if (commandRegistry.match(c)?.id === "greeting") {
       return { text: te ? "నమస్కారం! నేను సిద్ధంగా ఉన్నాను." : "Hello. I'm ready to help." };
     }
 
-    if (/^(stop speaking|be quiet|మాట్లాడటం ఆపు)$/i.test(c)) {
+    if (commandRegistry.match(c)?.id === "stop-speaking") {
       if ("speechSynthesis" in window) speechSynthesis.cancel();
       return { text: te ? "సరే." : "Voice output stopped." };
     }
