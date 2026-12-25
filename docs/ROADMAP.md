@@ -15,7 +15,8 @@ Checkboxes describe implementation status, not aspirations. A feature is not mar
 - [ ] Add robust notes validation, export/import polish, and data-clear controls.
 
 ## Phase 2 — Shared assistant core
-- [ ] Split the large browser script into tested command, storage, speech, and UI modules.
+- [x] Extract the safe calculator into a dependency-free shared core module with automated regression tests.
+- [ ] Split the remaining browser script into tested command, storage, speech, and UI modules.
 - [ ] Add persistent conversation history with user-controlled clear/export.
 - [ ] Add a safe command registry and permission model.
 - [ ] Add automated frontend tests for command parsing and calculator edge cases.
