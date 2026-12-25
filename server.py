@@ -61,6 +61,10 @@ load_dotenv(ENV_FILE)
 
 HOST = os.environ.get("JARVIS_HOST", "127.0.0.1").strip() or "127.0.0.1"
 PORT = int(os.environ.get("JARVIS_PORT", "8000"))
+if HOST not in {"127.0.0.1", "localhost"}:
+    raise RuntimeError("JARVIS_HOST must be 127.0.0.1 or localhost; remote network binding is disabled for safety.")
+if not 1 <= PORT <= 65535:
+    raise RuntimeError("JARVIS_PORT must be between 1 and 65535.")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
 
 ALLOWED_HOSTS = {
