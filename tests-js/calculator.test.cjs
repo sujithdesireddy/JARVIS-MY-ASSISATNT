@@ -20,7 +20,7 @@ test("supports unary signs and display operators", () => {
 });
 
 test("rejects malformed expressions and trailing input", () => {
-  for (const value of ["", "2 +", "2 3", "1..2", "sqrt(9", "unknown(2)", "2 + alert(1)"]) {
+  for (const value of ["", "2 +", "2 3", "1  2", "1..2", "sqrt(9", "unknown(2)", "2 + alert(1)"]) {
     assert.equal(calculate(value), null, value);
   }
 });
