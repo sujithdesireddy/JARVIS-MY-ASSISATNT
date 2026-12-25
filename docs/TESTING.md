@@ -17,6 +17,8 @@ The tests currently cover:
 
 The Node.js tests cover calculator precedence, functions, malformed input, non-finite results,
 whitespace-separated numeric tokens, oversized input, and attempts to pass JavaScript code.
+They also cover notes storage compatibility, validation limits, corrupted storage, import validation,
+and storage failures.
 
 GitHub Actions runs the same checks on pushes to main and feature branches,
 and on pull requests targeting main.
@@ -29,7 +31,8 @@ and on pull requests targeting main.
 4. Try help, what time is it, save a note test, show notes,
    calculate sqrt(144) + 2^3, and set timer 5s test.
 5. If Gemini is configured, check google status and ask a normal question.
-6. Check the browser console and confirm the app still works after reloading.
+6. Try `export notes`, then `import notes` and choose the exported JSON file. Confirm replacement only when prompted.
+7. Check the browser console and confirm the app still works after reloading.
 7. Test speech separately in a supported browser. Speech recognition may use a
    browser-vendor service and must not be assumed to be offline.
 
