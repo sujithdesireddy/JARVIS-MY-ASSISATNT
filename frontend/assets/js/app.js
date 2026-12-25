@@ -399,7 +399,7 @@
         body: JSON.stringify({
           message,
           language,
-          history: chatHistory.slice(-MAX_HISTORY)
+          history: chatHistory.slice(0, -1).slice(-MAX_HISTORY)
         })
       });
       const data = await res.json();
