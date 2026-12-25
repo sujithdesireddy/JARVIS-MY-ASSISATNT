@@ -13,7 +13,6 @@
   const aiToggle = $("ai-toggle");
   const clearChatBtn = $("clear-chat");
 
-  const STORAGE_KEY = "jarvis.notes.v1";
   const MAX_HISTORY = 10;
 
   let voiceReplies = false;
@@ -173,23 +172,8 @@
     }
   }
 
-  function getNotes() {
-    try {
-      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      return Array.isArray(value) ? value : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function saveNotes(notes) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-      return true;
-    } catch {
-      return false;
-    }
-  }
+  const notesStore = window.JarvisNotes.createNotesStore(window.localStorage);
+  const getNotes = () => notesStore.getAll();
 
   const calculate = window.JarvisCalculator.calculate;
 
@@ -277,13 +261,51 @@
 
   function exportNotes() {
     const notes = getNotes();
-    const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+    const blob = new Blob([notesStore.exportJSON()], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "jarvis-notes.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+
+  function importNotes() {
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = ".json,application/json";
+    picker.addEventListener("change", async () => {
+      const file = picker.files && picker.files[0];
+      if (!file) return;
+      if (file.size > 1000000) {
+        addMessage("JARVIS", "That file is too large. Choose a notes file under 1 MB.");
+        return;
+      }
+      try {
+        const result = notesStore.parseImport(await file.text());
+        if (!result.ok) {
+          addMessage("JARVIS", result.error);
+          return;
+        }
+        const existingCount = getNotes().length;
+        addMessage("JARVIS", "Import " + result.notes.length + " note(s) and replace the " + existingCount + " note(s) currently stored on this device?", {
+          confirm: {
+            yesLabel: "Replace with imported notes",
+            onConfirm: () => {
+              if (notesStore.replace(result.notes)) {
+                addMessage("JARVIS", "Imported " + result.notes.length + " note(s).");
+              } else {
+                addMessage("JARVIS", "Import failed. Your existing notes have been kept.");
+              }
+            }
+          }
+        });
+      } catch {
+        addMessage("JARVIS", "I couldn't read that file. Please choose a valid JSON notes export.");
+      }
+    }, { once: true });
+    picker.click();
   }
 
   async function askGoogleGemini(message) {
@@ -327,7 +349,7 @@
       return {
         text: te
           ? "నేను సమయం/తేదీ చెప్పగలను, నోట్స్ సేవ్/శోధించ/తొలగించగలను, లెక్కలు & యూనిట్ మార్పిడి చేయగలను, టైమర్ పెట్టగలను, Google శోధన లింకులు ఇవ్వగలను, మరియు Google Gemini AI ద్వారా సమాధానాలు ఇవ్వగలను."
-          : "Local commands:\n• Time & date: “what time is it”, “date”\n• Notes: “save a note ...”, “show notes”, “find note ...”, “delete note 1”, “clear notes”, “export notes”\n• Math & Units: “calculate sqrt(144) + 2^3”, “convert 10 km to mi”\n• Timers: “set timer 5m tea”, “cancel timer”\n• Google: “google <query>”, “youtube <query>”, “maps <place>”, “open gmail”, “google status”\n\nWhen Google AI is connected, ask any natural-language question directly."
+          : "Local commands:\n• Time & date: “what time is it”, “date”\n• Notes: “save a note ...”, “show notes”, “find note ...”, “delete note 1”, “clear notes”, “export notes”, “import notes”\n• Math & Units: “calculate sqrt(144) + 2^3”, “convert 10 km to mi”\n• Timers: “set timer 5m tea”, “cancel timer”\n• Google: “google <query>”, “youtube <query>”, “maps <place>”, “open gmail”, “google status”\n\nWhen Google AI is connected, ask any natural-language question directly."
       };
     }
 
@@ -359,12 +381,11 @@
       c.match(/^(?:save|add|remember)(?: a)? note\s+(.+)$/i) ||
       c.match(/^(?:నోట్ రాయు|నోట్ సేవ్ చేయి|గుర్తుంచుకో)\s+(.+)$/i);
     if (noteMatch) {
-      const notes = getNotes();
-      notes.push({ text: noteMatch[1].trim(), createdAt: new Date().toISOString() });
-      if (!saveNotes(notes)) {
+      const noteText = noteMatch[1].trim();
+      if (!notesStore.add(noteText)) {
         return { text: te ? "నోట్ సేవ్ కాలేదు. బ్రౌజర్ స్టోరేజ్ అందుబాటులో లేదేమో." : "I couldn't save that note. Device storage may be full or disabled." };
       }
-      return { text: te ? `ఈ డివైస్‌లో నోట్ సేవ్ చేశాను: “${noteMatch[1].trim()}”.` : `Saved locally on this device: “${noteMatch[1].trim()}”.` };
+      return { text: te ? `ఈ డివైస్‌లో నోట్ సేవ్ చేశాను: “${noteText}”.` : `Saved locally on this device: “${noteText}”.` };
     }
 
     if (/^(show|my|list) notes\??$/i.test(c) || /^(నా నోట్స్|నోట్స్ చూపించు)\??$/i.test(c)) {
@@ -402,11 +423,10 @@
         confirm: {
           yesLabel: "Delete note",
           onConfirm: () => {
-            const current = getNotes();
-            if (idx < current.length) {
-              current.splice(idx, 1);
-              saveNotes(current);
-              addMessage("JARVIS", `Deleted note #${idx + 1}.`);
+            if (notesStore.removeAt(idx)) {
+              addMessage("JARVIS", "Deleted note #" + (idx + 1) + ".");
+            } else {
+              addMessage("JARVIS", "I couldn't delete that note. Please refresh and try again.");
             }
           }
         }
@@ -421,11 +441,19 @@
         confirm: {
           yesLabel: "Delete all notes",
           onConfirm: () => {
-            saveNotes([]);
-            addMessage("JARVIS", "All saved notes have been cleared.");
+            if (notesStore.clear()) {
+              addMessage("JARVIS", "All saved notes have been cleared.");
+            } else {
+              addMessage("JARVIS", "I could not clear notes because device storage is unavailable.");
+            }
           }
         }
       };
+    }
+
+    if (/^import notes$/i.test(c)) {
+      importNotes();
+      return { text: te ? "దయచేసి మీ JARVIS JSON నోట్స్ ఫైల్‌ను ఎంచుకోండి." : "Choose your JARVIS notes JSON file. I will ask before replacing existing notes." };
     }
 
     if (/^export notes$/i.test(c)) {
