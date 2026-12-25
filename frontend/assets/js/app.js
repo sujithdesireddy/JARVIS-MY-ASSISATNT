@@ -252,7 +252,7 @@
       const secs = rem % 60;
       timerBadge.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       timerBadge.classList.add("is-running");
-      $("quick-timer-start").disabled = true;
+      document.querySelectorAll(".timer-preset").forEach((button) => { button.disabled = true; });
       $("quick-timer-cancel").disabled = false;
       timerBadge.classList.remove("hidden");
       if (rem <= 0) {
@@ -260,7 +260,7 @@
         activeTimer = null;
         timerBadge.textContent = "READY";
         timerBadge.classList.remove("is-running");
-        $("quick-timer-start").disabled = false;
+        document.querySelectorAll(".timer-preset").forEach((button) => { button.disabled = false; });
         $("quick-timer-cancel").disabled = true;
         playChime();
         addMessage("JARVIS", `Timer finished${label ? `: ${label}` : ""}.`);
@@ -276,11 +276,18 @@
     activeTimer = null;
     timerBadge.textContent = "READY";
     timerBadge.classList.remove("is-running");
-    $("quick-timer-start").disabled = false;
+    document.querySelectorAll(".timer-preset").forEach((button) => { button.disabled = false; });
     $("quick-timer-cancel").disabled = true;
   }
 
-  $("quick-timer-start").addEventListener("click", () => startTimer(5 * 60, "quick timer"));
+  document.querySelectorAll(".timer-preset").forEach((button) => {
+    button.addEventListener("click", () => {
+      const seconds = Number(button.dataset.seconds);
+      if (Number.isInteger(seconds) && seconds >= 30 && seconds <= 300) {
+        startTimer(seconds, `${seconds} second timer`);
+      }
+    });
+  });
   $("quick-timer-cancel").addEventListener("click", cancelTimer);
 
   function exportNotes() {
