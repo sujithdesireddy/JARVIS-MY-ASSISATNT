@@ -21,6 +21,17 @@
       </a>
       <div class="topbar-right">
         <span class="system-label"><span class="live-dot"></span> SYSTEM ONLINE</span>
+        <section class="datetime-panel" aria-label="Local date, time and timer">
+          <div class="datetime-heading"><span class="live-dot"></span> TODAY · INDIA</div>
+          <div id="date" class="panel-date">Loading date…</div>
+          <div class="panel-clock-row"><strong id="clock" class="panel-clock">--:--:--</strong><span class="clock-zone">IST</span></div>
+          <div class="panel-timer-row">
+            <span class="timer-caption">TIMER</span>
+            <strong id="timer-badge" class="panel-timer-value">READY</strong>
+            <div class="timer-presets" role="group" aria-label="Choose timer duration"><button class="timer-control timer-preset" data-seconds="30" type="button">30S</button><button class="timer-control timer-preset" data-seconds="60" type="button">1M</button><button class="timer-control timer-preset" data-seconds="120" type="button">2M</button><button class="timer-control timer-preset" data-seconds="180" type="button">3M</button><button class="timer-control timer-preset" data-seconds="300" type="button">5M</button></div>
+            <button id="quick-timer-cancel" class="timer-control timer-cancel" type="button" disabled>STOP</button>
+          </div>
+        </section>
         <span id="privacy-pill" class="privacy-pill"><span class="dot"></span> LOCAL MODE</span>
       </div>
     </header>
@@ -31,7 +42,7 @@
         <h1>At your<br><em>service.</em></h1>
         <p class="hero-subtitle">A smarter way to get things done.<br>Quietly capable. Always in control.</p>
         <div class="hero-meta">
-          <span class="meta-mark">STARK-INTERFACE / 01</span>
+          <span class="meta-mark">GEOMETRIC SYSTEM / 01</span>
           <span class="meta-divider"></span>
           <span class="meta-copy">PRIVATE BY DESIGN</span>
         </div>
@@ -39,18 +50,13 @@
       <div class="hero-visual" aria-hidden="true">
         <div class="visual-grid"></div>
         <div class="helmet-glow"></div>
-        <img class="armor-portrait" src="./assets/images/armor-helmet.svg" alt="">
+        <div class="energy-core"></div>
         <div class="visual-ring ring-outer"></div>
         <div class="visual-ring ring-inner"></div>
         <div class="visual-crosshair"></div>
-        <div class="visual-caption"><span>MK / INTERFACE</span><span>07—A</span></div>
+        <div class="visual-caption"><span>CORE / ACTIVE</span><span>FIELD / 01</span></div>
       </div>
-      <div class="time-strip">
-        <div class="time-reading"><span class="time-label">LOCAL TIME</span><strong id="clock" class="clock">--:--</strong><span id="date" class="date">Loading date…</span></div>
-        <div class="time-divider"></div>
-        <div class="time-note"><span class="time-label">CURRENT MODE</span><strong>Personal assistant</strong><span class="time-footnote">Ready when you are.</span></div>
-        <div class="time-symbol" aria-hidden="true"><span></span><i></i></div>
-      </div>
+       
     </section>
 
     <section class="assistant-card" aria-labelledby="assistant-title">
@@ -61,7 +67,6 @@
           <p class="section-subtitle">Speak naturally or enter a command below.</p>
         </div>
         <div class="status-stack">
-          <span id="timer-badge" class="status timer-badge hidden" aria-live="polite"></span>
           <span id="status" class="status"><span class="status-dot"></span> Ready</span>
         </div>
       </div>

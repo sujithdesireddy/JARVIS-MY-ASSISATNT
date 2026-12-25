@@ -32,6 +32,7 @@
     $("clock").textContent = new Intl.DateTimeFormat("en-IN", {
       hour: "2-digit",
       minute: "2-digit",
+      second: "2-digit",
       hour12: true,
       timeZone: "Asia/Kolkata"
     }).format(now);
@@ -250,11 +251,17 @@
       const mins = Math.floor(rem / 60);
       const secs = rem % 60;
       timerBadge.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      timerBadge.classList.add("is-running");
+      document.querySelectorAll(".timer-preset").forEach((button) => { button.disabled = true; });
+      $("quick-timer-cancel").disabled = false;
       timerBadge.classList.remove("hidden");
       if (rem <= 0) {
         clearInterval(activeTimer.intervalId);
         activeTimer = null;
-        timerBadge.classList.add("hidden");
+        timerBadge.textContent = "READY";
+        timerBadge.classList.remove("is-running");
+        document.querySelectorAll(".timer-preset").forEach((button) => { button.disabled = false; });
+        $("quick-timer-cancel").disabled = true;
         playChime();
         addMessage("JARVIS", `Timer finished${label ? `: ${label}` : ""}.`);
       }
@@ -263,6 +270,25 @@
     activeTimer = { intervalId, label };
     render();
   }
+
+  function cancelTimer() {
+    if (activeTimer) clearInterval(activeTimer.intervalId);
+    activeTimer = null;
+    timerBadge.textContent = "READY";
+    timerBadge.classList.remove("is-running");
+    document.querySelectorAll(".timer-preset").forEach((button) => { button.disabled = false; });
+    $("quick-timer-cancel").disabled = true;
+  }
+
+  document.querySelectorAll(".timer-preset").forEach((button) => {
+    button.addEventListener("click", () => {
+      const seconds = Number(button.dataset.seconds);
+      if (Number.isInteger(seconds) && seconds >= 30 && seconds <= 300) {
+        startTimer(seconds, `${seconds} second timer`);
+      }
+    });
+  });
+  $("quick-timer-cancel").addEventListener("click", cancelTimer);
 
   function exportNotes() {
     const notes = getNotes();
@@ -486,7 +512,7 @@
       if (!activeTimer) return { text: "There is no active timer." };
       clearInterval(activeTimer.intervalId);
       activeTimer = null;
-      timerBadge.classList.add("hidden");
+      cancelTimer();
       return { text: "Timer cancelled." };
     }
 
