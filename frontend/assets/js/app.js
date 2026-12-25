@@ -250,7 +250,7 @@
       const rem = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
       const mins = Math.floor(rem / 60);
       const secs = rem % 60;
-      timerBadge.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0") }`.trim();
+      timerBadge.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       timerBadge.classList.add("is-running");
       $("quick-timer-start").disabled = true;
       $("quick-timer-cancel").disabled = false;
@@ -505,7 +505,7 @@
       if (!activeTimer) return { text: "There is no active timer." };
       clearInterval(activeTimer.intervalId);
       activeTimer = null;
-      timerBadge.classList.add("hidden");
+      cancelTimer();
       return { text: "Timer cancelled." };
     }
 
