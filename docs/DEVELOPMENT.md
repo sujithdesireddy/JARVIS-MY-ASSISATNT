@@ -10,7 +10,9 @@ No package installation or build step is required for the current PWA.
 
 ## Run locally
 
-From the repository root:
+**Windows (easy):** double-click `run.bat`. It starts the local server in a separate terminal and opens JARVIS in your browser. Keep the server terminal open while using the app.
+
+**Any platform:** from the repository root, run:
 
 ```powershell
 python server.py
