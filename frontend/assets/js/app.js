@@ -22,7 +22,7 @@
     document.documentElement.dataset.theme = nextTheme;
     document.documentElement.style.colorScheme = nextTheme;
     const isLight = nextTheme === "light";
-    themeToggle.setAttribute("aria-pressed", String(isLight));
+    themeToggle.setAttribute("aria-checked", String(isLight));
     themeToggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to day mode");
     themeToggle.querySelector(".theme-icon").textContent = isLight ? "☾" : "☼";
     themeToggle.querySelector(".theme-label").textContent = isLight ? "DARK MODE" : "DAY MODE";
