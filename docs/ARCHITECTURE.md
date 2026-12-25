@@ -6,7 +6,9 @@ This document separates implemented components from planned platform work.
 
 - `frontend/index.html` defines the page structure.
 - `frontend/assets/css/styles.css` contains the responsive design.
-- `frontend/assets/js/app.js` handles local commands, notes, calculator, timers, language toggle, and optional browser speech.
+- `frontend/assets/js/app.js` handles the interface, local commands, timers, language toggle, and optional browser speech.
+- `frontend/assets/js/core/calculator.js` provides the dependency-free safe arithmetic parser.
+- `frontend/assets/js/core/notes-storage.js` provides validated local notes storage, JSON import/export, and limits.
 - `frontend/manifest.webmanifest` and `frontend/service-worker.js` provide PWA install metadata and static app-shell caching.
 - `server.py` is the local Python HTTP server. It serves the frontend and provides `/api/status` plus an optional `/api/chat` Gemini proxy.
 - `backend/` documents the intended backend module boundary. The current server remains at the repository root for compatibility with the Windows launcher.
@@ -16,7 +18,7 @@ This document separates implemented components from planned platform work.
 
 1. The browser loads the PWA from the local Python server.
 2. Local commands are handled in the browser without an AI request.
-3. Notes remain in this browser's local storage.
+3. Notes remain in this browser's local storage under the compatible `jarvis.notes.v1` key. Import validates file size, note count, and note text, and asks before replacing existing notes.
 4. If Gemini is configured and enabled, the browser sends the prompt to the local `/api/chat` endpoint. The Python server adds the secret API key and calls Google Gemini.
 5. The service worker caches static application files only; it does not cache chat text or audio.
 
