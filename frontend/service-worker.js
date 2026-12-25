@@ -1,10 +1,11 @@
 "use strict";
-const CACHE = "jarvis-shell-v3";
+const CACHE = "jarvis-shell-v4";
 const FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/css/styles.css",
+  "./assets/js/core/calculator.js",
   "./assets/js/app.js",
   "./assets/icons/jarvis.svg"
 ];
