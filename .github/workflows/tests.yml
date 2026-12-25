@@ -28,5 +28,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Check browser JavaScript syntax
+        run: node --check frontend/assets/js/app.js
       - name: Run frontend core tests
         run: node --test tests-js/*.test.cjs
