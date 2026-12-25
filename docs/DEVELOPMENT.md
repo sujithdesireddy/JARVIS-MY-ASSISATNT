@@ -13,8 +13,7 @@ No package installation or build step is required for the current PWA.
 From the repository root:
 
 ```powershell
-cd frontend
-python -m http.server 8000
+python server.py
 ```
 
 Open:
@@ -22,6 +21,8 @@ Open:
 ```
 http://localhost:8000
 ```
+
+To enable optional Google Gemini AI responses, copy `.env.example` to `.env`, set `GEMINI_API_KEY`, and restart `python server.py`. Never commit `.env`.
 
 Use `Ctrl + C` in the terminal to stop the server.
 

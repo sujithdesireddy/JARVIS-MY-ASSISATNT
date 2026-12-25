@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1220">
-  <meta name="description" content="JARVIS — a lightweight, privacy-first personal assistant.">
+  <meta name="description" content="JARVIS — a secure, privacy-first personal assistant with optional Google AI.">
   <title>JARVIS — Personal Assistant</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icons/jarvis.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
         <span class="brand-mark" aria-hidden="true">J</span>
         <span><strong>JARVIS</strong><small>PERSONAL ASSISTANT</small></span>
       </a>
-      <span class="privacy-pill"><span class="dot"></span> LOCAL MODE</span>
+      <span id="privacy-pill" class="privacy-pill"><span class="dot"></span> LOCAL MODE</span>
     </header>
 
     <section class="hero">
@@ -33,20 +33,25 @@
     <section class="assistant-card" aria-labelledby="assistant-title">
       <div class="section-heading">
         <div><div class="eyebrow">ASSISTANT</div><h2 id="assistant-title">How can I help?</h2></div>
-        <span id="status" class="status">Ready</span>
+        <div class="status-group">
+          <span id="timer-badge" class="status timer-badge hidden" aria-live="polite"></span>
+          <span id="status" class="status">Ready</span>
+        </div>
       </div>
       <div id="conversation" class="conversation" aria-live="polite" aria-label="Conversation">
-        <article class="message jarvis-message"><span class="avatar">J</span><div><strong>JARVIS</strong><p>I'm ready. Try “what time is it?”, “save a note buy milk”, or “calculate 24 × 6”.</p></div></article>
+        <article class="message jarvis-message"><span class="avatar">J</span><div><strong>JARVIS</strong><p>I'm ready. Try “what time is it?”, “save a note buy milk”, “calculate sqrt(144) + 2^3”, “set timer 5m”, or “google weather today”.</p></div></article>
       </div>
       <form id="command-form" class="composer">
         <label class="sr-only" for="command-input">Type a command</label>
-        <input id="command-input" autocomplete="off" maxlength="300" placeholder="Type a command…" required>
+        <input id="command-input" autocomplete="off" maxlength="1000" placeholder="Ask JARVIS or type a command…" required>
         <button class="send-button" type="submit" aria-label="Send command">↗</button>
       </form>
       <div class="voice-row">
         <button id="mic-button" class="secondary-button" type="button"><span aria-hidden="true">◉</span> Speak</button>
         <button id="voice-toggle" class="secondary-button" type="button" aria-pressed="false">Voice replies: Off</button>
         <button id="lang-toggle" class="secondary-button" type="button">Language: English</button>
+        <button id="ai-toggle" class="secondary-button" type="button" aria-pressed="false">Google AI: Checking…</button>
+        <button id="clear-chat" class="secondary-button" type="button">Clear chat</button>
         <span id="speech-support" class="hint">Voice input depends on browser support.</span>
       </div>
     </section>
@@ -56,12 +61,14 @@
       <div class="tool-grid">
         <button class="tool-card" data-command="help"><span class="tool-icon">⌘</span><strong>Commands</strong><small>What I can do</small></button>
         <button class="tool-card" data-command="show notes"><span class="tool-icon">▤</span><strong>My notes</strong><small>Saved on this device</small></button>
-        <button class="tool-card" data-command="what time is it"><span class="tool-icon">◷</span><strong>Time & date</strong><small>Local clock</small></button>
-        <button class="tool-card" data-command="privacy"><span class="tool-icon">◇</span><strong>Privacy</strong><small>How this works</small></button>
+        <button class="tool-card" data-command="set timer 1m focus"><span class="tool-icon">◷</span><strong>1m Timer</strong><small>Quick countdown</small></button>
+        <button class="tool-card" data-command="google status"><span class="tool-icon">✦</span><strong>Google AI</strong><small>Connection &amp; setup</small></button>
+        <button class="tool-card" data-command="open gmail"><span class="tool-icon">↗</span><strong>Google Apps</strong><small>Gmail, Maps, Drive</small></button>
+        <button class="tool-card" data-command="privacy"><span class="tool-icon">◇</span><strong>Privacy</strong><small>Security &amp; data rules</small></button>
       </div>
     </section>
 
-    <footer><span>JARVIS · Built to be useful, not intrusive.</span><span id="network-state">Checking connection…</span></footer>
+    <footer><span>JARVIS · Built to be useful, secure, and not intrusive.</span><span id="network-state">Checking connection…</span></footer>
   </main>
   <script src="./assets/js/app.js" defer></script>
 </body>
