@@ -1,84 +1,88 @@
 # JARVIS — Personal Assistant
 
-A lightweight, privacy-conscious assistant project and a stepping stone toward a capable English + Telugu Android assistant.
+A lightweight, privacy-conscious assistant foundation for Windows and Android. The current release is a local web/PWA application with optional server-side Google Gemini support. Native desktop and Android applications are future milestones, not completed features.
 
-> **Current status:** Early PWA prototype. The app supports local text commands, local notes, a safe arithmetic parser, and optional browser speech features. It is not yet a full offline voice assistant.
+> **Current status:** Working PWA prototype. Local text commands, notes, calculator, timers, English/Telugu responses, optional browser speech, offline app-shell caching, and an optional local Gemini proxy are implemented. A native Android app, native Windows controls, wake-word listening, and cross-device sync are not implemented yet.
 
-## Open the app
+## Run on Windows
 
-- **Run locally:** Follow [the development guide](docs/DEVELOPMENT.md).
-- The application files are in `frontend/`. The root `index.html` redirects visitors to the app.
+1. Install Python 3.10 or newer.
+2. Download or clone this repository.
+3. Double-click `run.bat`.
+4. Keep the JARVIS Server terminal open and use the browser tab that opens at `http://127.0.0.1:8000`.
 
-## Repository map
+Or start it manually from the repository root:
 
-```text
-JARVIS-MY-ASSISATNT/
-│
-├── frontend/                 # The working web/PWA application
-│   ├── index.html            # Main screen and page structure
-│   ├── manifest.webmanifest  # PWA install settings and app metadata
-│   ├── service-worker.js     # Caches static files for offline page loading
-│   └── assets/
-│       ├── css/
-│       │   └── styles.css    # Colors, layout, and responsive design
-│       ├── js/
-│       │   └── app.js        # Commands, notes, calculator, language, speech
-│       └── icons/
-│           └── jarvis.svg    # App icon
-│
-├── android/                  # Reserved for a future native Android app
-│   └── README.md             # Android plans and device constraints
-│
-├── docs/                     # Project guides and technical notes
-│   ├── ARCHITECTURE.md       # How the current app is structured
-│   ├── DEVELOPMENT.md        # How to run, edit, and test the project
-│   └── ROADMAP.md            # Planned features and milestones
-│
-├── index.html                # Repository entry; redirects to frontend/
-├── service-worker.js         # One-time migration for older root-level PWA cache
-├── manifest.webmanifest      # Compatibility manifest for older installs
-├── README.md                 # Project overview and folder guide
-├── SECURITY.md               # Privacy and secure-development rules
-├── LICENSE                   # MIT license
-└── .gitignore                # Files Git should not commit
+```powershell
+python server.py
 ```
+
+## Optional Google Gemini
+
+1. Copy `.env.example` to `.env`.
+2. Add your Gemini key to `GEMINI_API_KEY` in `.env`.
+3. Restart the local server.
+4. Enable Google AI in the app when you want cloud answers.
+
+The key is read by the Python server and is not placed in browser JavaScript. When Gemini is enabled, the message and limited recent conversation history are sent to Google. Basic local commands continue to work without Gemini. Never commit `.env` or share your key.
 
 ## What works now
 
-- Responsive dashboard for desktop and mobile.
-- Installable PWA shell.
-- Local time and date.
-- Text commands for help, time, date, privacy, notes, and basic arithmetic.
-- Notes stored in this browser's local storage on this device.
-- English and Telugu command phrases and response-language toggle.
-- Optional browser speech input, started only when the user presses **Speak**.
-- Optional browser text-to-speech replies.
-- No analytics, tracking scripts, third-party JavaScript libraries, or cloud AI calls.
+- Responsive web interface and installable PWA shell.
+- Local time/date, notes, safe arithmetic, unit conversion, and countdown timers.
+- English and Telugu response modes for supported commands.
+- Optional browser speech input and text-to-speech, subject to browser support.
+- Optional Gemini answers through the local Python server.
+- Static app-shell caching for offline page loading and local commands after the first successful load.
+- Request-size validation, rate limiting, Host/Origin and CSRF checks, security headers, and loopback-only server binding.
+
+## Repository structure
+
+```text
+JARVIS-MY-ASSISATNT/
+├── frontend/                 # PWA interface
+│   ├── index.html
+│   ├── manifest.webmanifest
+│   ├── service-worker.js
+│   └── assets/
+│       ├── css/styles.css
+│       ├── js/app.js
+│       └── icons/jarvis.svg
+├── backend/                  # Backend module boundary and future modules
+│   └── README.md
+├── android/                  # Native Android app plan; source not implemented yet
+├── tests/                    # Python backend regression tests
+├── docs/                     # Architecture, setup, testing, roadmap, change history
+├── .github/workflows/        # Automated checks
+├── server.py                 # Local Python backend entry point
+├── run.bat                   # Windows one-click launcher
+├── .env.example              # Safe environment-variable template
+├── SECURITY.md
+└── README.md
+```
+
+## Test the backend
+
+```powershell
+python -m compileall -q server.py tests
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs these checks on pushes and pull requests. See [Testing](docs/TESTING.md), [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), and [Change history](docs/CHANGELOG.md).
 
 ## Important limitations
 
-- No always-listening “Hey JARVIS” wake word.
-- Browser speech recognition varies by browser; some implementations send audio to a vendor service and are not guaranteed offline.
-- Offline support currently covers the cached interface and local text commands, not offline speech-to-text.
-- A PWA cannot reliably run alarms or reminders after it is closed or suspended.
-- Local storage is not encrypted. Do not save passwords or sensitive personal information.
-- No native Android app or device-control features have been implemented yet.
+- This is not yet a native Windows desktop app or native Android app.
+- There is no always-listening “Hey JARVIS” wake word.
+- Browser speech recognition may send audio to a browser-vendor service; it is not guaranteed to be offline.
+- Timers are page-based and are not reliable after the browser is closed or suspended.
+- Notes are stored in browser local storage and are not encrypted.
+- The local Python server is intentionally restricted to loopback. Do not expose it directly to a LAN or public internet.
+- Cross-device sync and native PC/phone actions require a separate authenticated design and explicit permissions.
 
-## Project direction
+## Privacy
 
-The long-term goal is an offline-first assistant for the target Samsung Galaxy M01 Core (Android Go, 1 GB RAM), with English and Telugu voice/text interaction. See [the roadmap](docs/ROADMAP.md) and [architecture notes](docs/ARCHITECTURE.md).
-
-## Privacy and safety
-
-- Microphone access is never requested on page load.
-- Speech recognition begins only after an explicit button press.
-- The app does not access location, contacts, camera, or files.
-- Notes stay in browser local storage.
-- The service worker caches static app files, not conversation text or audio.
-- The calculator uses a restricted arithmetic parser; it does not execute arbitrary user-provided code.
-- No API keys or credentials are required.
-
-Read [SECURITY.md](SECURITY.md) before contributing.
+Microphone access is not requested on page load. Speech starts only after the user presses Speak. Gemini is optional and cloud-bound prompts are sent only when enabled. Read [SECURITY.md](SECURITY.md) before using or contributing.
 
 ## License
 
