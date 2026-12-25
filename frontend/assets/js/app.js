@@ -24,9 +24,7 @@
     const isLight = nextTheme === "light";
     themeToggle.setAttribute("aria-checked", String(isLight));
     themeToggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to day mode");
-    themeToggle.querySelector(".theme-icon").textContent = isLight ? "☾" : "☼";
-    themeToggle.querySelector(".theme-label").textContent = isLight ? "DARK MODE" : "DAY MODE";
-    if (themeMeta) themeMeta.setAttribute("content", isLight ? "#f2f4f6" : "#090b10");
+    if (themeMeta) themeMeta.setAttribute("content", isLight ? "#dfe3e2" : "#090b10");
     if (persist) {
       try { localStorage.setItem(THEME_KEY, nextTheme); } catch { /* Theme still works for this session. */ }
     }
