@@ -172,7 +172,11 @@
     }
   }
 
-  const notesStore = window.JarvisNotes.createNotesStore(window.localStorage);
+  const notesStorage = (() => {
+    try { return window.localStorage; }
+    catch { return { getItem() { throw new Error("Storage unavailable"); }, setItem() { throw new Error("Storage unavailable"); } }; }
+  })();
+  const notesStore = window.JarvisNotes.createNotesStore(notesStorage);
   const getNotes = () => notesStore.getAll();
 
   const calculate = window.JarvisCalculator.calculate;
