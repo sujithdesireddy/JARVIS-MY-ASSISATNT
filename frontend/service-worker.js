@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "jarvis-shell-v13";
+const CACHE = "jarvis-shell-v14";
 const FILES = [
   "./",
   "./index.html",
