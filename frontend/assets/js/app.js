@@ -13,29 +13,38 @@
   const aiToggle = $("ai-toggle");
   const clearChatBtn = $("clear-chat");
 
-  const themeToggle = $("theme-toggle");
+  const themeSelect = $("theme-select");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const THEME_KEY = "jarvis.theme.v1";
+  const THEMES = ["ironman", "jarvis", "emerald", "day", "dark", "arc-reactor"];
+  const THEME_COLORS = {
+    ironman: "#111216",
+    jarvis: "#0b1420",
+    emerald: "#0c1916",
+    day: "#e8ece9",
+    dark: "#090b10",
+    "arc-reactor": "#111126"
+  };
 
   function applyTheme(theme, persist = false) {
-    const nextTheme = theme === "light" ? "light" : "dark";
+    const nextTheme = THEMES.includes(theme) ? theme : "dark";
     document.documentElement.dataset.theme = nextTheme;
-    document.documentElement.style.colorScheme = nextTheme;
-    const isLight = nextTheme === "light";
-    themeToggle.setAttribute("aria-checked", String(isLight));
-    themeToggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to day mode");
-    if (themeMeta) themeMeta.setAttribute("content", isLight ? "#dfe3e2" : "#090b10");
+    document.documentElement.style.colorScheme = nextTheme === "day" ? "light" : "dark";
+    themeSelect.value = nextTheme;
+    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[nextTheme]);
     if (persist) {
       try { localStorage.setItem(THEME_KEY, nextTheme); } catch { /* Theme still works for this session. */ }
     }
   }
 
   let savedTheme = "dark";
-  try { savedTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch { /* Use dark mode when storage is unavailable. */ }
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    if (savedTheme === "light") savedTheme = "day";
+    if (savedTheme === "dark") savedTheme = "dark";
+  } catch { /* Use Obsidian Dark when storage is unavailable. */ }
   applyTheme(savedTheme);
-  themeToggle.addEventListener("click", () => {
-    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light", true);
-  });
+  themeSelect.addEventListener("change", () => applyTheme(themeSelect.value, true));
 
 
   const MAX_HISTORY = 10;
