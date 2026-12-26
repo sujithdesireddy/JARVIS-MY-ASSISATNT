@@ -61,7 +61,13 @@
           <button class="send-button" type="submit" aria-label="Send command"><span aria-hidden="true">↗</span></button>
         </form>
 
-        <div class="file-analysis-row">\n          <input id="file-input" class="hidden" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,application/pdf,image/png,image/jpeg,image/webp,text/plain">\n          <button id="upload-file" class="secondary-button" type="button" disabled>＋ Analyse a file</button>\n          <span class="hint">PDF · Images · TXT · up to 5 MB · sent to Gemini only after confirmation</span>\n        </div>\n\n        <div class="voice-row">
+        <div class="file-analysis-row">
+          <input id="file-input" class="hidden" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,application/pdf,image/png,image/jpeg,image/webp,text/plain">
+          <button id="upload-file" class="secondary-button" type="button" disabled>＋ Analyse a file</button>
+          <span class="hint">PDF · Images · TXT · up to 5 MB · sent to Gemini only after confirmation</span>
+        </div>
+
+        <div class="voice-row">
           <button id="mic-button" class="secondary-button primary-tool" type="button"><span aria-hidden="true">◉</span> Speak</button>
           <button id="voice-toggle" class="secondary-button" type="button" aria-pressed="false">Voice replies: Off</button>
           <button id="lang-toggle" class="secondary-button" type="button">Language: English</button>
