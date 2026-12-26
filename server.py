@@ -67,7 +67,7 @@ if HOST not in {"127.0.0.1", "localhost"}:
     raise RuntimeError("JARVIS_HOST must be 127.0.0.1 or localhost; remote network binding is disabled for safety.")
 if not 1 <= PORT <= 65535:
     raise RuntimeError("JARVIS_PORT must be between 1 and 65535.")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-2.5-flash"
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
 
 ALLOWED_HOSTS = {
     f"localhost:{PORT}",
@@ -414,7 +414,7 @@ class JarvisHandler(BaseHTTPRequestHandler):
             if mime == "image/png" and not decoded.startswith(bytes([137,80,78,71])): raise ValueError("Invalid PNG file.")
             if mime == "image/jpeg" and not decoded.startswith(bytes([255,216,255])): raise ValueError("Invalid JPEG file.")
             if mime == "image/webp" and (decoded[:4] != b"RIFF" or decoded[8:12] != b"WEBP"): raise ValueError("Invalid WEBP file.")
-            if mime == "text/plain" and b"\\x00" in decoded[:4096]: raise ValueError("Invalid text file.")
+            if mime == "text/plain" and bytes([0]) in decoded[:4096]: raise ValueError("Invalid text file.")
             limited, retry = is_rate_limited(self.client_address[0])
             if limited: self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "Rate limit reached. Wait and retry."}, {"Retry-After": str(retry)}); return
             language = body.get("language", "en-IN")
