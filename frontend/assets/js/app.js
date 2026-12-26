@@ -12,6 +12,8 @@
   const langToggle = $("lang-toggle");
   const aiToggle = $("ai-toggle");
   const clearChatBtn = $("clear-chat");
+  const fileInput = $("file-input");
+  const uploadFileBtn = $("upload-file");
 
   const themeSelect = $("theme-select");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -186,6 +188,7 @@
       useGoogleAI = false;
     }
     updateModeUI();
+    uploadFileBtn.disabled = !(googleConnected && useGoogleAI);
   }
   refreshServerStatus();
 
@@ -607,11 +610,23 @@
     const conv = convertUnits(c);
     if (conv) return { text: conv };
 
-    const mathMatch =
+    const prefixedMathMatch =
       c.match(/^(?:calculate|compute|what is)\s+(.+)\??$/i) ||
       c.match(/^(?:లెక్కించు|ఎంత)\s+(.+)\??$/i);
+    // Also recognise a bare arithmetic expression, so users do not need to
+    // remember a special "calculate" prefix. Restrict the character set before
+    // passing it to the safe parser; ordinary questions still go to Gemini.
+    const looksLikeMath = /\d/.test(c) && (
+      /[+\-*\/%^×÷()]/.test(c) ||
+      /\b(?:sqrt|abs|round|floor|ceil|sin|cos|tan|log|ln|pi|e)\b/i.test(c) ||
+      /^\s*\d+(?:\.\d+)?\s*$/.test(c)
+    );
+    const bareMathMatch = !prefixedMathMatch && looksLikeMath &&
+      /^[\d\s.,()+\-*\/%^×÷a-z]+$/i.test(c) ? [c, c] : null;
+    const mathMatch = prefixedMathMatch || bareMathMatch;
     if (mathMatch) {
-      const result = calculate(mathMatch[1].replace(/\?$/, ""));
+      const expression = (mathMatch[1] || "").replace(/[?.]\s*$/, "").trim();
+      const result = calculate(expression);
       return {
         text: result === null
           ? (te ? "ఆ లెక్కను అర్థం చేసుకోలేకపోయాను. ఉదాహరణ: 24 * 6" : "I couldn't interpret that calculation. Try e.g. sqrt(144) + 2^3.")
@@ -774,6 +789,52 @@
     }
     useGoogleAI = !useGoogleAI;
     updateModeUI();
+    uploadFileBtn.disabled = !(googleConnected && useGoogleAI);
+  });
+
+
+  uploadFileBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
+    const allowed = ["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain"];
+    if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      addMessage("JARVIS", "Choose a PDF, JPG, PNG, WEBP, or TXT file up to 5 MB.");
+      return;
+    }
+    if (!googleConnected || !useGoogleAI) {
+      addMessage("JARVIS", "Enable Google AI first to analyse files.");
+      return;
+    }
+    const question = window.prompt("What should I analyse in this file?", "Summarise it and explain the important points.");
+    if (question === null) return;
+    if (!window.confirm("Privacy notice: this file and your question will be sent to Google Gemini. Continue?")) return;
+    status.textContent = "Reading file";
+    uploadFileBtn.disabled = true;
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read this file."));
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+        reader.readAsDataURL(file);
+      });
+      addMessage("YOU", "Analyse file: " + file.name);
+      status.textContent = "Analysing file";
+      const response = await fetch("/api/analyze-file", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+        body: JSON.stringify({ filename: file.name, mimeType: file.type, data: dataUrl, prompt: question, language })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "File analysis failed.");
+      addMessage("JARVIS", result.reply);
+    } catch (error) {
+      addMessage("JARVIS", error.message || "File analysis failed.");
+    } finally {
+      status.textContent = "Ready";
+      uploadFileBtn.disabled = !(googleConnected && useGoogleAI);
+    }
   });
 
   clearChatBtn.addEventListener("click", () => {

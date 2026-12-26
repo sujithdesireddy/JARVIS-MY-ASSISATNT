@@ -38,6 +38,13 @@ class RateLimitTests(unittest.TestCase):
             self.assertGreaterEqual(retry_after, 1)
             self.assertLessEqual(retry_after, server.RATE_LIMIT_WINDOW_SEC)
 
+class GeminiFileAnalysisTests(unittest.TestCase):
+    def test_file_analysis_requires_server_side_api_key(self):
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}):
+            with self.assertRaisesRegex(RuntimeError, "not configured"):
+                server.call_gemini_file("Summarize", "sample.pdf", "application/pdf", "JVBERi0=", "en-IN")
+
+
 class ConfigurationTests(unittest.TestCase):
     def test_server_defaults_to_loopback_only(self):
         self.assertIn(server.HOST, {"127.0.0.1", "localhost"})

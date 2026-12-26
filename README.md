@@ -24,7 +24,9 @@ python server.py
 3. Restart the local server.
 4. Enable Google AI in the app when you want cloud answers.
 
-The key is read by the Python server and is not placed in browser JavaScript. When Gemini is enabled, the message and limited recent conversation history are sent to Google. Basic local commands continue to work without Gemini. Never commit `.env` or share your key.
+The default model is `gemini-3.8-flash` (subject to availability and your AI Studio project's free-tier limits). To change it, set `GEMINI_MODEL` in `.env` and restart JARVIS.
+
+The key is read by the Python server and is not placed in browser JavaScript. When Gemini is enabled, the message and limited recent conversation history are sent to Google. For file analysis, the selected file and your question are sent to Google only after a separate confirmation. Uploaded files are not saved by JARVIS. Important: Google states that free-tier content may be used to improve its products, so do not upload confidential or sensitive documents using a free-tier key. Basic local commands continue to work without Gemini. Never commit `.env` or share your key.
 
 ## What works now
 
@@ -33,6 +35,7 @@ The key is read by the Python server and is not placed in browser JavaScript. Wh
 - English and Telugu response modes for supported commands.
 - Optional browser speech input and text-to-speech, subject to browser support.
 - Optional Gemini answers through the local Python server.
+- User-initiated PDF, image (JPG/PNG/WEBP), and TXT analysis through Gemini, with a per-upload confirmation and a 5 MB limit.
 - Static app-shell caching for offline page loading and local commands after the first successful load.
 - Separately tested, dependency-free command registry, calculator, and local notes-storage core modules.
 - Validated JSON notes export/import with an explicit confirmation before existing notes are replaced.

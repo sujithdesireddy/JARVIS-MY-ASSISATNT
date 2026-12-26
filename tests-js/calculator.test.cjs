@@ -11,6 +11,7 @@ test("handles arithmetic precedence and parentheses", () => {
 test("supports powers, constants, and supported functions", () => {
   assert.equal(calculate("2^3^2"), "512");
   assert.equal(calculate("sqrt(144) + 2^3"), "20");
+  assert.equal(calculate("sqrt(144) + 2^3."), "20");
   assert.equal(calculate("pi * 2"), String(Number((Math.PI * 2).toFixed(8))));
 });
 
