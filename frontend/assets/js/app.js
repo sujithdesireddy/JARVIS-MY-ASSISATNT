@@ -777,6 +777,7 @@
     }
     useGoogleAI = !useGoogleAI;
     updateModeUI();
+    uploadFileBtn.disabled = !(googleConnected && useGoogleAI);
   });
 
 
