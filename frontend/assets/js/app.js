@@ -106,7 +106,8 @@
 
   function speakResponse(message) {
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      addMessage("JARVIS", "Voice output is not supported by this browser. Text replies will continue to work.");
+      status.textContent = "Voice output unsupported";
+      $("speech-support").textContent = "This browser does not provide speech output. Text replies remain available.";
       return;
     }
     window.speechSynthesis.cancel();
@@ -767,7 +768,6 @@
     langToggle.textContent = language === "te-IN" ? "Language: తెలుగు" : "Language: English";
     if (recognition) {
       recognition.lang = language;
-      try { recognition.abort(); } catch { /* Recognition may already be idle. */ }
     }
     const languageNotice = language === "te-IN"
       ? "తెలుగు ఎంపికైంది. Voice replies will use an installed Telugu voice when your browser provides one. Telugu speech recognition depends on Chrome's speech service and an internet connection; if it is unavailable, you can still type in Telugu."
