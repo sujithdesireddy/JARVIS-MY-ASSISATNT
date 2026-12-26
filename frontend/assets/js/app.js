@@ -14,37 +14,59 @@
   const clearChatBtn = $("clear-chat");
 
   const themeSelect = $("theme-select");
+  const themeModeToggle = $("theme-mode-toggle");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  const THEME_KEY = "jarvis.theme.v1";
-  const THEMES = ["ironman", "jarvis", "emerald", "day", "dark", "arc-reactor"];
+  const THEME_KEY = "jarvis.theme.v2";
+  const LEGACY_THEME_KEY = "jarvis.theme.v1";
+  const THEMES = ["ironman", "jarvis", "emerald", "daylight", "obsidian", "arc-reactor"];
   const THEME_COLORS = {
-    ironman: "#111216",
-    jarvis: "#0b1420",
-    emerald: "#0c1916",
-    day: "#e8ece9",
-    dark: "#090b10",
-    "arc-reactor": "#111126"
+    ironman: { dark: "#101216", light: "#e9e7e1" },
+    jarvis: { dark: "#071725", light: "#e9f2f6" },
+    emerald: { dark: "#0b1915", light: "#e8f1eb" },
+    daylight: { dark: "#242b2c", light: "#f0f0e9" },
+    obsidian: { dark: "#090d14", light: "#e8edf1" },
+    "arc-reactor": { dark: "#0b1020", light: "#e9eff8" }
   };
 
-  function applyTheme(theme, persist = false) {
-    const nextTheme = THEMES.includes(theme) ? theme : "dark";
-    document.documentElement.dataset.theme = nextTheme;
-    document.documentElement.style.colorScheme = nextTheme === "day" ? "light" : "dark";
-    themeSelect.value = nextTheme;
-    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[nextTheme]);
+  function applyTheme(skin, mode, persist = false) {
+    const nextSkin = THEMES.includes(skin) ? skin : "ironman";
+    const nextMode = mode === "light" ? "light" : "dark";
+    const root = document.documentElement;
+    root.dataset.theme = nextSkin;
+    root.dataset.mode = nextMode;
+    root.style.colorScheme = nextMode;
+    themeSelect.value = nextSkin;
+    themeModeToggle.setAttribute("aria-pressed", String(nextMode === "light"));
+    themeModeToggle.setAttribute("aria-label", nextMode === "light" ? "Switch to dark appearance" : "Switch to light appearance");
+    themeModeToggle.querySelector(".mode-glyph").textContent = nextMode === "light" ? "☀" : "☾";
+    themeModeToggle.querySelector(".mode-name").textContent = nextMode.toUpperCase();
+    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[nextSkin][nextMode]);
     if (persist) {
-      try { localStorage.setItem(THEME_KEY, nextTheme); } catch { /* Theme still works for this session. */ }
+      try { localStorage.setItem(THEME_KEY, JSON.stringify({ skin: nextSkin, mode: nextMode })); } catch { /* Theme remains active for this session. */ }
     }
   }
 
-  let savedTheme = "dark";
+  let savedSkin = "ironman";
+  let savedMode = "dark";
   try {
-    savedTheme = localStorage.getItem(THEME_KEY) || "dark";
-    if (savedTheme === "light") savedTheme = "day";
-    if (savedTheme === "dark") savedTheme = "dark";
-  } catch { /* Use Obsidian Dark when storage is unavailable. */ }
-  applyTheme(savedTheme);
-  themeSelect.addEventListener("change", () => applyTheme(themeSelect.value, true));
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      savedSkin = parsed.skin || savedSkin;
+      savedMode = parsed.mode || savedMode;
+    } else {
+      const legacy = localStorage.getItem(LEGACY_THEME_KEY);
+      if (legacy === "light" || legacy === "day") savedMode = "light";
+      else if (THEMES.includes(legacy)) savedSkin = legacy;
+      if (legacy === "dark") { savedSkin = "obsidian"; savedMode = "dark"; }
+    }
+  } catch { /* Use Iron Man dark mode when stored preferences are unavailable. */ }
+  applyTheme(savedSkin, savedMode);
+  themeSelect.addEventListener("change", () => applyTheme(themeSelect.value, document.documentElement.dataset.mode, true));
+  themeModeToggle.addEventListener("click", () => {
+    const nextMode = document.documentElement.dataset.mode === "dark" ? "light" : "dark";
+    applyTheme(document.documentElement.dataset.theme, nextMode, true);
+  });
 
 
   const MAX_HISTORY = 10;
