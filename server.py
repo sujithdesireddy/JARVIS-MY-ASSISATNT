@@ -328,6 +328,9 @@ class JarvisHandler(BaseHTTPRequestHandler):
             return
 
         parsed = urlparse(self.path)
+        if parsed.path == "/api/analyze-file":
+            self.handle_file_analysis()
+            return
         if parsed.path != "/api/chat":
             self.send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -393,6 +396,34 @@ class JarvisHandler(BaseHTTPRequestHandler):
 
         self.send_json(HTTPStatus.OK, {"reply": reply, "model": GEMINI_MODEL})
 
+    def handle_file_analysis(self) -> None:
+        try:
+            size = int(self.headers.get("Content-Length") or "0")
+            if size <= 0 or size > MAX_ANALYSIS_BODY_BYTES: raise ValueError("File must be 5 MB or smaller.")
+            body = json.loads(self.rfile.read(size).decode("utf-8"))
+            name, mime, data = body.get("filename"), body.get("mimeType"), body.get("data")
+            prompt = body.get("prompt", "")
+            allowed = {"application/pdf": ".pdf", "image/jpeg": (".jpg", ".jpeg"), "image/png": ".png", "image/webp": ".webp", "text/plain": ".txt"}
+            ext = allowed.get(mime)
+            if not isinstance(name, str) or not ext or Path(name).suffix.lower() not in ((ext,) if isinstance(ext, str) else ext): raise ValueError("Supported formats: PDF, JPG, PNG, WEBP, TXT.")
+            if not isinstance(prompt, str) or len(prompt) > 1000 or not isinstance(data, str): raise ValueError("Invalid prompt or file data.")
+            import base64
+            decoded = base64.b64decode(data, validate=True)
+            if not decoded or len(decoded) > MAX_FILE_BYTES: raise ValueError("File must be 5 MB or smaller.")
+            if mime == "application/pdf" and not decoded.startswith(b"%PDF-"): raise ValueError("Invalid PDF file.")
+            if mime == "image/png" and not decoded.startswith(bytes([137,80,78,71])): raise ValueError("Invalid PNG file.")
+            if mime == "image/jpeg" and not decoded.startswith(bytes([255,216,255])): raise ValueError("Invalid JPEG file.")
+            if mime == "image/webp" and (decoded[:4] != b"RIFF" or decoded[8:12] != b"WEBP"): raise ValueError("Invalid WEBP file.")
+            if mime == "text/plain" and b"\\x00" in decoded[:4096]: raise ValueError("Invalid text file.")
+            limited, retry = is_rate_limited(self.client_address[0])
+            if limited: self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "Rate limit reached. Wait and retry."}, {"Retry-After": str(retry)}); return
+            language = body.get("language", "en-IN")
+            reply = call_gemini_file(prompt, Path(name).name, mime, data, language if language in ("en-IN", "te-IN") else "en-IN")
+            self.send_json(HTTPStatus.OK, {"reply": reply, "model": GEMINI_MODEL})
+        except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc) or "Invalid upload."})
+        except RuntimeError as exc:
+            self.send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
 
 def main() -> None:
     server = ThreadingHTTPServer((HOST, PORT), JarvisHandler)
