@@ -26,7 +26,7 @@ python server.py
 
 The default model is `gemini-3.8-flash` (subject to availability and your AI Studio project's free-tier limits). To change it, set `GEMINI_MODEL` in `.env` and restart JARVIS.
 
-The key is read by the Python server and is not placed in browser JavaScript. When Gemini is enabled, the message and limited recent conversation history are sent to Google. For file analysis, the selected file and your question are sent to Google only after a separate confirmation. Uploaded files are not saved by JARVIS. Basic local commands continue to work without Gemini. Never commit `.env` or share your key.
+The key is read by the Python server and is not placed in browser JavaScript. When Gemini is enabled, the message and limited recent conversation history are sent to Google. For file analysis, the selected file and your question are sent to Google only after a separate confirmation. Uploaded files are not saved by JARVIS. Important: Google states that free-tier content may be used to improve its products, so do not upload confidential or sensitive documents using a free-tier key. Basic local commands continue to work without Gemini. Never commit `.env` or share your key.
 
 ## What works now
 
