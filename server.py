@@ -401,6 +401,7 @@ class JarvisHandler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length") or "0")
             if size <= 0 or size > MAX_ANALYSIS_BODY_BYTES: raise ValueError("File must be 5 MB or smaller.")
             body = json.loads(self.rfile.read(size).decode("utf-8"))
+            if not isinstance(body, dict): raise ValueError("JSON object expected.")
             name, mime, data = body.get("filename"), body.get("mimeType"), body.get("data")
             prompt = body.get("prompt", "")
             allowed = {"application/pdf": ".pdf", "image/jpeg": (".jpg", ".jpeg"), "image/png": ".png", "image/webp": ".webp", "text/plain": ".txt"}
