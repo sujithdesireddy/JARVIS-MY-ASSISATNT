@@ -67,7 +67,7 @@ if HOST not in {"127.0.0.1", "localhost"}:
     raise RuntimeError("JARVIS_HOST must be 127.0.0.1 or localhost; remote network binding is disabled for safety.")
 if not 1 <= PORT <= 65535:
     raise RuntimeError("JARVIS_PORT must be between 1 and 65535.")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-2.5-flash"
 
 ALLOWED_HOSTS = {
     f"localhost:{PORT}",
