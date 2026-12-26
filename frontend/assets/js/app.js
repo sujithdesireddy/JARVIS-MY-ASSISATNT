@@ -13,6 +13,53 @@
   const aiToggle = $("ai-toggle");
   const clearChatBtn = $("clear-chat");
 
+  const themeSelect = $("theme-select");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const THEME_KEY = "jarvis.theme.v3";
+  const THEMES = ["ironman", "jarvis", "emerald", "daylight", "obsidian", "arc-reactor"];
+  const THEME_COLORS = {
+    ironman: "#17100f",
+    jarvis: "#071725",
+    emerald: "#0b1714",
+    daylight: "#e9e4d7",
+    obsidian: "#080c13",
+    "arc-reactor": "#080d1d"
+  };
+
+  function applyTheme(skin, persist = false) {
+    const nextSkin = THEMES.includes(skin) ? skin : "ironman";
+    const root = document.documentElement;
+    root.dataset.theme = nextSkin;
+    // The theme is a complete art direction, not a light/dark variant.
+    // Keep the legacy CSS mode hook fixed while each theme owns its palette.
+    root.dataset.mode = "dark";
+    root.style.colorScheme = nextSkin === "daylight" ? "light" : "dark";
+    themeSelect.value = nextSkin;
+    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[nextSkin]);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, nextSkin); } catch { /* Theme remains active for this session. */ }
+    }
+  }
+
+  let savedSkin = "ironman";
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored) {
+      savedSkin = THEMES.includes(stored) ? stored : (JSON.parse(stored).skin || savedSkin);
+    } else {
+      const legacy = localStorage.getItem("jarvis.theme.v2");
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
+        if (THEMES.includes(parsed.skin)) savedSkin = parsed.skin;
+      } else {
+        const older = localStorage.getItem("jarvis.theme.v1");
+        if (THEMES.includes(older)) savedSkin = older;
+      }
+    }
+  } catch { /* Use Iron Man when stored preferences are unavailable. */ }
+  applyTheme(savedSkin);
+  themeSelect.addEventListener("change", () => applyTheme(themeSelect.value, true));
+
   const MAX_HISTORY = 10;
 
   let voiceReplies = false;
@@ -25,7 +72,53 @@
   let chatHistory = [];
   let commandHistory = [];
   let commandHistoryIdx = -1;
+
   let activeTimer = null;
+  let speechVoices = [];
+
+  function refreshSpeechVoices() {
+    if (!("speechSynthesis" in window)) return;
+    speechVoices = window.speechSynthesis.getVoices() || [];
+  }
+
+  function preferredSpeechVoice(locale) {
+    refreshSpeechVoices();
+    const wanted = locale.toLowerCase();
+    const matches = speechVoices.filter((voice) => (voice.lang || "").toLowerCase().replace("_", "-").startsWith(wanted.slice(0, 2)));
+    if (wanted.startsWith("te")) {
+      return matches.find((voice) => /^te(-|$)/i.test((voice.lang || "").replace("_", "-")))
+        || matches.find((voice) => /telugu/i.test(voice.name || ""))
+        || null;
+    }
+    return matches.find((voice) => /^en-in$/i.test((voice.lang || "").replace("_", "-")))
+      || matches.find((voice) => /^en(-|$)/i.test((voice.lang || "").replace("_", "-")))
+      || null;
+  }
+
+  function speakResponse(message) {
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      status.textContent = "Voice output unsupported";
+      $("speech-support").textContent = "This browser does not provide speech output. Text replies remain available.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(String(message));
+    utterance.lang = language;
+    const voice = preferredSpeechVoice(language);
+    if (voice) utterance.voice = voice;
+    utterance.rate = language === "te-IN" ? 0.88 : 0.96;
+    utterance.pitch = 1;
+    utterance.onerror = (event) => {
+      status.textContent = "Voice output unavailable";
+      console.warn("JARVIS speech synthesis error:", event.error);
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  if ("speechSynthesis" in window) {
+    refreshSpeechVoices();
+    window.speechSynthesis.addEventListener?.("voiceschanged", refreshSpeechVoices);
+  }
 
   function updateClock() {
     const now = new Date();
@@ -165,12 +258,7 @@
       chatHistory = chatHistory.slice(-MAX_HISTORY);
     }
 
-    if (who === "JARVIS" && voiceReplies && "speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = language;
-      speechSynthesis.speak(utterance);
-    }
+    if (who === "JARVIS" && voiceReplies) speakResponse(text);
   }
 
   const notesStorage = (() => {
@@ -669,7 +757,13 @@
   langToggle.addEventListener("click", () => {
     language = language === "en-IN" ? "te-IN" : "en-IN";
     langToggle.textContent = language === "te-IN" ? "Language: తెలుగు" : "Language: English";
-    if (recognition) recognition.lang = language;
+    if (recognition) {
+      recognition.lang = language;
+    }
+    const languageNotice = language === "te-IN"
+      ? "తెలుగు ఎంపికైంది. Voice replies will use an installed Telugu voice when your browser provides one. Telugu speech recognition depends on Chrome's speech service and an internet connection; if it is unavailable, you can still type in Telugu."
+      : "English (India) selected.";
+    addMessage("JARVIS", languageNotice);
   });
 
   aiToggle.addEventListener("click", () => {
@@ -704,7 +798,16 @@
     };
     recognition.onerror = (event) => {
       status.textContent = "Voice unavailable";
-      addMessage("JARVIS", `Voice input failed (${event.error}). You can still type commands.`);
+      const reason = event.error === "language-not-supported"
+        ? (language === "te-IN" ? "This browser's speech service does not support Telugu recognition." : "This browser does not support the selected recognition language.")
+        : event.error === "not-allowed" || event.error === "service-not-allowed"
+          ? "Microphone permission or the browser speech service was blocked."
+          : event.error === "network"
+            ? "The browser speech service could not connect. Check your internet connection."
+            : event.error === "no-speech"
+              ? "I did not hear speech. Please try again in a quieter place."
+              : `Speech input failed (${event.error}).`;
+      addMessage("JARVIS", reason + " You can still type, including in Telugu.");
     };
     recognition.onend = () => {
       micButton.disabled = false;
@@ -714,8 +817,9 @@
       try {
         recognition.lang = language;
         recognition.start();
-      } catch {
-        status.textContent = "Already listening";
+      } catch (error) {
+        status.textContent = "Voice unavailable";
+        addMessage("JARVIS", error?.message || "The microphone is already active. Wait a moment and try again.");
       }
     });
     $("speech-support").textContent = "Speech input is browser-dependent; network use may apply.";
