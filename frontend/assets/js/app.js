@@ -610,11 +610,18 @@
     const conv = convertUnits(c);
     if (conv) return { text: conv };
 
-    const mathMatch =
+    const prefixedMathMatch =
       c.match(/^(?:calculate|compute|what is)\s+(.+)\??$/i) ||
       c.match(/^(?:లెక్కించు|ఎంత)\s+(.+)\??$/i);
+    // Also recognise a bare arithmetic expression, so users do not need to
+    // remember a special "calculate" prefix. Restrict the character set before
+    // passing it to the safe parser; ordinary questions still go to Gemini.
+    const bareMathMatch = !prefixedMathMatch && /\d/.test(c) &&
+      /^[\d\s.,()+\-*/%^×÷a-z]+$/i.test(c) ? [c, c] : null;
+    const mathMatch = prefixedMathMatch || bareMathMatch;
     if (mathMatch) {
-      const result = calculate(mathMatch[1].replace(/\?$/, ""));
+      const expression = (mathMatch[1] || "").replace(/[?.]\s*$/, "").trim();
+      const result = calculate(expression);
       return {
         text: result === null
           ? (te ? "ఆ లెక్కను అర్థం చేసుకోలేకపోయాను. ఉదాహరణ: 24 * 6" : "I couldn't interpret that calculation. Try e.g. sqrt(144) + 2^3.")
