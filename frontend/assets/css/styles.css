@@ -635,7 +635,7 @@ footer{margin-top:10px;padding-top:12px;border-top:1px solid rgba(191,203,219,.0
 :root[data-theme="emerald"]{--radius:18px;--font-ui:"Segoe UI",Arial,sans-serif}
 :root[data-theme="daylight"]{--radius:5px;--font-ui:Georgia,"Times New Roman",serif}
 :root[data-theme="obsidian"]{--radius:4px;--font-ui:Consolas,"Courier New",monospace}
-:root[data-theme="arc-reactor"]{--radius:50%;--font-ui:"Segoe UI",Arial,sans-serif}
+:root[data-theme="arc-reactor"]{--radius:20px;--font-ui:"Segoe UI",Arial,sans-serif}
 
 :root[data-theme="ironman"][data-mode="dark"]{--bg:#0d1015;--surface:#171b21;--surface-raised:#222932;--surface-soft:#2b343e;--line:rgba(204,170,126,.22);--line-bright:rgba(227,168,93,.54);--text:#f4eee7;--muted:#b2a69a;--dim:#786f69;--gold:#d6a05b;--gold-bright:#f2c77f;--red:#a63e37;--red-soft:#6e302f;--blue:#739ebc;--blue-soft:rgba(94,157,201,.18);--page-glow:rgba(170,69,49,.17)}
 :root[data-theme="ironman"][data-mode="light"]{--bg:#e9e7e1;--surface:#f7f5ef;--surface-raised:#eeebe3;--surface-soft:#e2ddd2;--line:rgba(104,74,53,.18);--line-bright:rgba(166,112,57,.42);--text:#332c28;--muted:#75675e;--dim:#9b8e82;--gold:#a56b31;--gold-bright:#805021;--red:#a9473f;--red-soft:#e1c2b9;--blue:#5e879f;--blue-soft:rgba(75,135,171,.12);--page-glow:rgba(182,109,67,.11)}
@@ -786,4 +786,83 @@ footer{margin-top:10px;padding-top:12px;border-top:1px solid rgba(191,203,219,.0
 @media(prefers-reduced-motion:reduce){
  .scene-ring-one,.scene-ring-two,.scene-sweep,.orb-core,.orb-ring-a,.orb-ring-b{animation:none!important}
  .assistant-card,.datetime-panel,.conversation-frame,.tool-card,.composer,.theme-mode-toggle{transition:none!important}
+}
+
+
+/* Visual refinement pass: real theme environments, readable controls and a stable composer. */
+:root[data-theme="arc-reactor"]{--radius:20px}
+:root[data-theme="arc-reactor"][data-mode] .composer,
+:root[data-theme="arc-reactor"][data-mode] .composer input,
+:root[data-theme="arc-reactor"][data-mode] .send-button{border-radius:12px}
+:root[data-theme="arc-reactor"][data-mode] .composer{width:100%;min-width:0;display:flex;align-items:center;overflow:visible;padding:7px 8px 7px 14px;gap:10px}
+:root[data-theme="arc-reactor"][data-mode] .composer input{flex:1 1 auto;width:0;min-width:0}
+:root[data-theme="arc-reactor"][data-mode] .send-button{flex:0 0 40px;width:40px;height:40px}
+:root[data-theme="arc-reactor"][data-mode] .input-hint{flex:0 0 auto}
+:root[data-theme="arc-reactor"][data-mode] .assistant-card{border-radius:20px}
+:root[data-theme="arc-reactor"][data-mode] .datetime-panel{border-radius:16px}
+:root[data-theme="arc-reactor"][data-mode] .tool-card{border-radius:14px}
+
+/* Each theme receives its own lightweight illustrated SVG environment. */
+.scene-backdrop{opacity:1!important}
+.scene-backdrop:before{content:"";position:absolute;inset:0;background-repeat:no-repeat;background-position:center top;background-size:cover;opacity:.34;pointer-events:none;animation:theme-drift 42s ease-in-out infinite alternate}
+:root[data-theme="ironman"][data-mode] .scene-backdrop:before{background-image:url("./images/theme-ironman.svg");opacity:.34;animation-duration:54s}
+:root[data-theme="jarvis"][data-mode] .scene-backdrop:before{background-image:url("./images/theme-jarvis.svg");opacity:.42;animation-duration:70s}
+:root[data-theme="emerald"][data-mode] .scene-backdrop:before{background-image:url("./images/theme-emerald.svg");opacity:.35;animation-duration:86s}
+:root[data-theme="daylight"][data-mode] .scene-backdrop:before{background-image:url("./images/theme-daylight.svg");opacity:.5;animation-duration:110s}
+:root[data-theme="obsidian"][data-mode] .scene-backdrop:before{background-image:url("./images/theme-obsidian.svg");opacity:.38;animation-duration:64s}
+:root[data-theme="arc-reactor"][data-mode] .scene-backdrop:before{background-image:url("./images/theme-arc-reactor.svg");opacity:.58;animation-duration:36s}
+:root[data-mode="light"] .scene-backdrop:before{opacity:.22}
+:root[data-theme="daylight"][data-mode="light"] .scene-backdrop:before{opacity:.56}
+:root[data-theme="arc-reactor"][data-mode="light"] .scene-backdrop:before{opacity:.3}
+@keyframes theme-drift{0%{transform:translate3d(-.6%,0,0) scale(1.015)}100%{transform:translate3d(.6%,.7%,0) scale(1.04)}}
+
+/* Distinct atmospheric motion, kept behind the usable interface. */
+:root[data-theme="ironman"][data-mode] .scene-ring-one{right:-22%;top:12%;width:min(82vw,900px);border-radius:12%;transform:rotate(18deg);border-color:var(--gold);opacity:.18;animation:armor-scan 28s ease-in-out infinite alternate}
+:root[data-theme="ironman"][data-mode] .scene-ring-two{right:-14%;top:18%;width:min(68vw,740px);border-radius:8%;border-style:solid;border-color:var(--red);opacity:.18;transform:rotate(-14deg);animation:armor-scan 36s ease-in-out infinite alternate-reverse}
+:root[data-theme="jarvis"][data-mode] .scene-ring-one{width:min(90vw,980px);right:-24%;top:4%;border-color:var(--blue);opacity:.2;animation:jarvis-orbit 75s linear infinite}
+:root[data-theme="jarvis"][data-mode] .scene-ring-two{width:min(72vw,760px);right:-14%;top:14%;border-style:dotted;opacity:.24;animation:jarvis-orbit 54s linear infinite reverse}
+:root[data-theme="emerald"][data-mode] .scene-ring-one{width:min(90vw,900px);right:-26%;top:15%;border-color:var(--gold);opacity:.16;animation:leaf-drift 46s ease-in-out infinite alternate}
+:root[data-theme="emerald"][data-mode] .scene-ring-two{width:min(66vw,680px);right:-12%;top:23%;border-style:dashed;opacity:.22;animation:leaf-drift 58s ease-in-out infinite alternate-reverse}
+:root[data-theme="daylight"][data-mode] .scene-ring-one{width:100vw;right:-34%;top:10%;border-radius:0;border:0;border-top:1px solid var(--line-bright);opacity:.45;animation:paper-flow 35s ease-in-out infinite alternate}
+:root[data-theme="daylight"][data-mode] .scene-ring-two{width:90vw;right:-30%;top:20%;border-radius:0;border:0;border-top:1px solid var(--line);opacity:.6;animation:paper-flow 44s ease-in-out infinite alternate-reverse}
+:root[data-theme="obsidian"][data-mode] .scene-ring-one{width:80vw;right:-20%;top:4%;border-radius:0;border-style:dashed;border-color:var(--blue);opacity:.2;animation:terminal-pulse 12s steps(4,end) infinite}
+:root[data-theme="obsidian"][data-mode] .scene-ring-two{width:64vw;right:-8%;top:18%;border-radius:0;border-color:var(--gold);opacity:.16;animation:terminal-pulse 17s steps(5,end) infinite reverse}
+:root[data-theme="arc-reactor"][data-mode] .scene-ring-one{width:min(90vw,1050px);right:-25%;top:-8%;opacity:.34;border-width:2px;animation:arc-backdrop-spin 100s linear infinite,arc-backdrop-pulse 8s ease-in-out infinite}
+:root[data-theme="arc-reactor"][data-mode] .scene-ring-two{width:min(76vw,850px);right:-17%;top:0%;opacity:.38;animation:arc-backdrop-spin 68s linear infinite reverse}
+:root[data-theme="arc-reactor"][data-mode] .scene-sweep{width:min(92vw,1080px);right:-26%;top:-8%;opacity:.25;animation:arc-backdrop-spin 32s linear infinite}
+@keyframes armor-scan{from{translate:-1% -1%;rotate:-2deg}to{translate:1% 1%;rotate:2deg}}
+@keyframes jarvis-orbit{to{transform:rotate(360deg)}}
+@keyframes leaf-drift{from{translate:-1% 0;rotate:-4deg}to{translate:1% 1%;rotate:4deg}}
+@keyframes paper-flow{from{translate:-1% 0}to{translate:1% 2%}}
+@keyframes terminal-pulse{0%,100%{opacity:.1}50%{opacity:.28}}
+
+/* The clock, timer and toolbars inherit a coherent theme-specific instrument language. */
+:root[data-theme="ironman"][data-mode] .datetime-panel{border-radius:7px;background:linear-gradient(135deg,var(--surface-raised),var(--surface));box-shadow:inset 3px 0 0 var(--red),0 14px 34px #0002}
+:root[data-theme="ironman"][data-mode] .panel-clock{font-family:Consolas,monospace;letter-spacing:.08em}
+:root[data-theme="ironman"][data-mode] .timer-control,:root[data-theme="ironman"][data-mode] .secondary-button,:root[data-theme="ironman"][data-mode] .tool-card{border-radius:5px;text-transform:uppercase;letter-spacing:.04em}
+:root[data-theme="jarvis"][data-mode] .datetime-panel{border-radius:24px 8px 24px 8px;background:linear-gradient(120deg,var(--surface),color-mix(in srgb,var(--blue) 10%,var(--surface)));box-shadow:0 0 28px var(--blue-soft),inset 0 0 0 1px var(--line)}
+:root[data-theme="jarvis"][data-mode] .panel-clock{font-weight:300;letter-spacing:.1em;text-shadow:0 0 18px var(--blue-soft)}
+:root[data-theme="jarvis"][data-mode] .timer-control,:root[data-theme="jarvis"][data-mode] .secondary-button{border-radius:999px}
+:root[data-theme="emerald"][data-mode] .datetime-panel{border-radius:24px 24px 8px 8px;box-shadow:inset 0 3px 0 var(--gold),0 12px 28px #0002}
+:root[data-theme="emerald"][data-mode] .panel-clock{font-weight:600;letter-spacing:-.04em}
+:root[data-theme="emerald"][data-mode] .timer-control,:root[data-theme="emerald"][data-mode] .secondary-button{border-radius:14px}
+:root[data-theme="daylight"][data-mode] .datetime-panel{border:0;border-top:2px solid var(--gold);border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent}
+:root[data-theme="daylight"][data-mode] .panel-clock{font-family:Georgia,serif;font-size:32px;font-weight:400}
+:root[data-theme="daylight"][data-mode] .timer-control,:root[data-theme="daylight"][data-mode] .secondary-button{border-radius:3px;box-shadow:none}
+:root[data-theme="obsidian"][data-mode] .datetime-panel{border-radius:3px;border-style:dashed;background:var(--surface);box-shadow:none}
+:root[data-theme="obsidian"][data-mode] .panel-clock{font-family:Consolas,monospace;letter-spacing:.12em;text-shadow:0 0 12px var(--blue-soft)}
+:root[data-theme="obsidian"][data-mode] .timer-control,:root[data-theme="obsidian"][data-mode] .secondary-button,:root[data-theme="obsidian"][data-mode] .theme-mode-toggle{border-radius:2px;font-family:Consolas,monospace}
+:root[data-theme="arc-reactor"][data-mode] .datetime-panel{border-radius:16px;border-color:var(--line-bright);box-shadow:0 0 34px var(--blue-soft),inset 0 0 24px var(--blue-soft)}
+:root[data-theme="arc-reactor"][data-mode] .panel-clock{font-weight:300;letter-spacing:.1em;text-shadow:0 0 18px var(--blue-soft)}
+:root[data-theme="arc-reactor"][data-mode] .timer-control,:root[data-theme="arc-reactor"][data-mode] .secondary-button{border-radius:10px;backdrop-filter:blur(8px)}
+:root[data-theme="arc-reactor"][data-mode] .tool-card{backdrop-filter:blur(8px);background:color-mix(in srgb,var(--surface) 88%,transparent)}
+:root[data-theme][data-mode] .voice-row .secondary-button{min-height:36px}
+:root[data-theme][data-mode] .timer-control:focus-visible,:root[data-theme][data-mode] .secondary-button:focus-visible,:root[data-theme][data-mode] .tool-card:focus-visible,:root[data-theme][data-mode] .theme-mode-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){
+ :root[data-theme="arc-reactor"][data-mode] .composer{gap:7px;padding-left:10px}
+ :root[data-theme="arc-reactor"][data-mode] .input-hint{display:none}
+ :root[data-theme="arc-reactor"][data-mode] .send-button{flex-basis:36px;width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+ .scene-backdrop:before,.scene-ring-one,.scene-ring-two,.scene-sweep{animation:none!important;transform:none!important}
 }
