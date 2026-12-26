@@ -617,7 +617,7 @@
     // remember a special "calculate" prefix. Restrict the character set before
     // passing it to the safe parser; ordinary questions still go to Gemini.
     const bareMathMatch = !prefixedMathMatch && /\d/.test(c) &&
-      /^[\d\s.,()+\-*/%^×÷a-z]+$/i.test(c) ? [c, c] : null;
+      /^[\d\s.,()+\-*\/%^×÷a-z]+$/i.test(c) ? [c, c] : null;
     const mathMatch = prefixedMathMatch || bareMathMatch;
     if (mathMatch) {
       const expression = (mathMatch[1] || "").replace(/[?.]\s*$/, "").trim();
