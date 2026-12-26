@@ -1298,3 +1298,5 @@ footer{margin-top:10px;padding-top:12px;border-top:1px solid rgba(191,203,219,.0
     transition:none!important
   }
 }
+
+.file-analysis-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0 12px}.file-analysis-row .hint{font-size:11px;line-height:1.5;opacity:.72}#upload-file:disabled{opacity:.45;cursor:not-allowed}
